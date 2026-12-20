@@ -6,7 +6,7 @@
   const bar = d.querySelector('.progress'), top = d.querySelector('.top');
   const onScroll = () => {
     const h = d.documentElement.scrollHeight - innerHeight;
-    if (bar) bar.style.width = (h > 0 ? (scrollY / h) * 100 : 0) + '%';
+    if (bar) bar.style.transform = "scaleX(" + (h > 0 ? scrollY / h : 0) + ")";
     if (top) top.classList.toggle('scrolled', scrollY > 10);
   };
   addEventListener('scroll', onScroll, { passive: true }); onScroll();

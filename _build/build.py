@@ -15,6 +15,7 @@ BUILD = ROOT / "_build"
 sys.path.insert(0, str(BUILD / "content"))
 sys.path.insert(0, str(BUILD))
 from art import ART  # noqa: E402
+import sections as S  # noqa: E402
 
 CFG = json.loads((ROOT / "config.json").read_text())
 BRAND, DOMAIN = CFG["brand"], CFG["domain"].rstrip("/")
@@ -385,7 +386,7 @@ def rating_badge():
 def call_card(title="Get help in minutes", sub="One call connects you with a local water damage crew."):
     steps = ("Tell us what happened and your ZIP code.", "You are connected with a restoration crew that serves your area.", "You get an arrival time before you hang up.")
     li = "".join(f"<li><span>{i}</span>{html.escape(t)}</li>" for i, t in enumerate(steps, 1))
-    return (f'<div class="qcard"><h3>{html.escape(title)}</h3><p class="sub">{html.escape(sub)}</p>'
+    return (f'<div class="qcard"><h2 class="qh">{html.escape(title)}</h2><p class="sub">{html.escape(sub)}</p>'
             f'<a class="callbig" href="tel:{TEL}"><span class="ring">{icon("phone")}</span><span><small>Call now, {AVAIL}</small><b>{PHONE}</b></span></a>'
             f'<div class="or">what happens when you call</div><ol class="callsteps">{li}</ol>'
             f'<a class="btn big full" href="tel:{TEL}">{icon("phone")} Call {PHONE}</a></div>')
@@ -488,7 +489,7 @@ def nav():
 </div></header>
 <div class="drawer" aria-hidden="true"><div class="scrim"></div><div class="panel" role="dialog" aria-label="Menu">
 <button class="close" type="button" aria-label="Close menu">&times;</button>
-<a href="{href('/')}">{icon("home")}Home</a><h4>Services</h4>{drawer_svc}<h4>More</h4>{drawer_links}
+<a href="{href('/')}">{icon("home")}Home</a><p class="dh">Services</p>{drawer_svc}<p class="dh">More</p>{drawer_links}
 <a class="btn" href="tel:{TEL}">{icon("phone")} Call {PHONE}</a></div></div>'''
 
 
@@ -503,9 +504,9 @@ def footer():
 <p style="margin-top:16px">Water damage help for homes in the Town of San Tan Valley, in northern Pinal County, Arizona.</p>
 <p class="big"><a href="tel:{TEL}">{PHONE}</a><br><small>Phone lines answered {AVAIL}</small></p>
 <p>Service area: San Tan Valley 85140 and 85143, plus nearby Queen Creek 85142.</p></div>
-<div><h4>Services</h4><ul>{col(SERVICES)}</ul></div>
-<div><h4>Help and guides</h4><ul>{col(help_)}</ul></div>
-<div><h4>Area and company</h4><ul>{col(areas + company)}</ul></div></div>
+<div><h2 class="fh">Services</h2><ul>{col(SERVICES)}</ul></div>
+<div><h2 class="fh">Help and guides</h2><ul>{col(help_)}</ul></div>
+<div><h2 class="fh">Area and company</h2><ul>{col(areas + company)}</ul></div></div>
 <div class="wrap disclose"><p><b>How this service works.</b> {BRAND} is a referral service, not a contractor. When you call, you are connected with an independent water damage restoration company that serves San Tan Valley. That company gives you its own estimate, does the work and bills you or your insurer directly. Ask the crew for its Arizona Registrar of Contractors (ROC) licence number for any rebuild work and for its IICRC certifications. We may be paid for connecting your call. Information on this site is general guidance, not legal, insurance or medical advice.</p>
 <p>&copy; 2026 {BRAND}. Last updated {UPDATED}.</p></div></div></footer>
 <a class="callbar" href="tel:{TEL}">{icon("phone")} Call {PHONE} <small>{AVAIL}</small></a>'''
@@ -643,6 +644,7 @@ def page_location(p):
     out = [hero_inner(p, floaty=floaty("pin", "ZIP 85142" if "queen" in p["path"] else "ZIP 85140 · 85143", "Phones answered " + AVAIL))]
     out.append(f'''<section class="sec"><div class="wrap split"><div class="rv l"><span class="eyebrow">Local service</span><h2 id="{hid(slugify(first_h))}">{inline(first_h)}</h2>{md(first_t)}</div>
 <div class="rv r">{map_html()}</div></div></section>''')
+    out.append(S.areas_map(p["path"], href, icon, PHONE, len(SERVICES)))
     if p.get("why"):
         icons = ["phone", "home", "drop", "storm"]
         cards = "".join(f'<div class="tcard">{icon(icons[i % 4])}<h3>{html.escape(a)}</h3><p>{html.escape(b)}</p></div>' for i, (a, b) in enumerate(p["why"]))
@@ -795,7 +797,7 @@ def page_home(p):
     marquee_inner = "".join(f"<span>{n}</span>" for n in names)
     areas = f'''<section class="sec"><div class="wrap"><div class="head rv"><span class="eyebrow">Areas we serve</span><h2 id="{hid('areas')}">San Tan Valley neighborhoods and nearby towns</h2>
 <p>Crews serve the whole Town of San Tan Valley in northern Pinal County, plus Queen Creek. Tap your community to see the water problems common there.</p></div><div class="areas stagger">{area_cards}</div></div></section>
-<div class="marquee" aria-hidden="true"><div class="track"><div>{marquee_inner}</div><div>{marquee_inner}</div></div></div>'''
+<div class="marquee paused" data-anim aria-hidden="true"><div class="track"><div>{marquee_inner}</div><div>{marquee_inner}</div></div></div>'''
     eeat_items = [("badge", "Restoration standards", "Water work follows the order in ANSI/IICRC S500, and mold work follows S520. Ask the technician for WRT and ASD certifications."),
                   ("shield", "Licence you can check", "Rebuild work such as drywall and flooring needs an Arizona ROC licence. Ask for the number and look it up on the ROC website."),
                   ("meter", "Drying you can see", "Moisture is read every day in the same spots, and the job ends only at the dry standard. You get the log for your insurer."),
@@ -817,7 +819,10 @@ def page_home(p):
     faqs = faq_block(p["faqs"][:8], center=True, title="Water damage questions, answered", sub="Short answers to what San Tan Valley homeowners ask most.")
     blog = f'''<section class="sec"><div class="wrap"><div class="head rv"><span class="eyebrow">Guides</span><h2 id="{hid('guides')}">Homeowner guides for San Tan Valley</h2>
 <p>Plain-English answers, written for slab homes, hard water and monsoon season.</p></div>{guide_cards(GUIDES[:3])}<p class="rv" style="margin-top:22px">{link("See all guides", "/guides/")}</p></div></section>'''
-    return hero + stats_html + services + process + problems + areas + eeat + local + know + faqs + blog + cta_band(title="Water damage won't wait. Neither should you.")
+    gsrc = "/assets/vendor/gsap.min.js /assets/vendor/ScrollTrigger.min.js /assets/living.js" if MODE == "site" else ""
+    living = S.living_water(PHONE, TEL, icon, href, gsrc)
+    areas = S.areas_map("/", href, icon, PHONE, len(SERVICES))
+    return hero + stats_html + living + services + process + problems + areas + eeat + local + know + faqs + blog + cta_band(title="Water damage won't wait. Neither should you.")
 
 
 TEMPLATES = {"home": page_home, "service": page_service, "location": page_location, "guide": page_guide, "commercial": page_commercial}
@@ -830,6 +835,7 @@ def match_waves(main):
 
 
 def render_main(p):
+    S.HID = hid
     if p["path"] == "/faq/":
         return page_faq(p)
     if p["path"] == "/contact/":
@@ -841,10 +847,14 @@ def render_main(p):
     return TEMPLATES.get(p["kind"], page_simple)(p)
 
 
-CSS = (BUILD / "style.css").read_text()
-JS = (BUILD / "site.js").read_text()
-FONTS = ('<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>'
-         '<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@700;800&display=swap" rel="stylesheet">')
+CSS = (BUILD / "style.css").read_text() + "\n" + (BUILD / "extra.css").read_text() + "\n" + S.splash_css() + "\n"
+JS = (BUILD / "site.js").read_text() + "\n" + (BUILD / "extra.js").read_text()
+LIVING_JS = (BUILD / "living.js").read_text()
+VENDOR = BUILD / "vendor"
+def fonts_tags():
+    base = "/assets/fonts/" if MODE == "site" else "fonts/"
+    return "".join(f'<link rel="preload" href="{base}{f}" as="font" type="font/woff2" crossorigin>'
+                   for f in ("inter-latin-400-normal.woff2", "fraunces-latin-700-normal.woff2"))
 
 
 _UID = [0]
@@ -863,13 +873,42 @@ def uniq_svg_ids(doc):
     return re.sub(r'<svg\b.*?</svg>', fix, doc, flags=re.S)
 
 
+def lcp_preload(p):
+    name = "aerial-neighborhood" if p["path"] == "/" else p.get("img")
+    if not name or name.startswith("svg:"):
+        return ""
+    w, _ = DIMS.get(name, (1400, 1000))
+    sizes = "100vw" if p["path"] == "/" else "(max-width: 860px) 100vw, 45vw"
+    return (f'<link rel="preload" as="image" href="{asset(name + ".webp")}" imagesrcset="{asset(name + "-sm.webp")} 720w, {asset(name + ".webp")} {w}w" '
+            f'imagesizes="{sizes}" fetchpriority="high">')
+
+
+def minify_css(css):
+    css = re.sub(r"/\*.*?\*/", "", css, flags=re.S)
+    css = re.sub(r"\s*\n\s*", "", css)
+    css = re.sub(r"\s*([{};,>])\s*", r"\1", css)
+    return css.replace(";}", "}")
+
+
+def gsap_tags(p):
+    return ""  # GSAP now loads on demand when the Living Water section nears the screen (see extra.js)
+    if p["path"] != "/":
+        return ""
+    return ('<script src="/assets/vendor/gsap.min.js" defer></script><script src="/assets/vendor/ScrollTrigger.min.js" defer></script>'
+            '<script src="/assets/living.js" defer></script>')
+
+
+def add_aurora(main):
+    return main.replace('<section class="sec dark">', '<section class="sec dark aur paused" data-anim>' + S.aurora())
+
+
 def page_doc(p):
     global CUR
     CUR = p["path"]
     canon = DOMAIN + p["path"]
     robots = '<meta name="robots" content="noindex">' if p.get("noindex") else ""
     ogimg = f'<meta property="og:image" content="{DOMAIN}/assets/img/{p["img"]}.webp">' if p.get("img") and not p["img"].startswith("svg:") else ""
-    main = match_waves(render_main(p))
+    main = add_aurora(match_waves(render_main(p)))
     return f'''<!DOCTYPE html>
 <html lang="en-US"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -880,7 +919,7 @@ def page_doc(p):
 <meta property="og:description" content="{html.escape(p["desc"])}"><meta property="og:url" content="{canon}">{ogimg}
 <meta property="og:site_name" content="{BRAND}"><meta name="twitter:card" content="summary_large_image"><meta name="theme-color" content="#072c48">
 <link rel="icon" href="/assets/logo.svg" type="image/svg+xml">
-{FONTS}<link rel="stylesheet" href="/assets/style.css">
+{fonts_tags()}{lcp_preload(p)}<link rel="stylesheet" href="/assets/style.css">
 <script>document.documentElement.classList.add('js')</script>
 <script type="application/ld+json">{schema(p)}</script>
 </head><body>
@@ -888,7 +927,7 @@ def page_doc(p):
 {nav()}
 <main id="content">{main}</main>
 {footer()}
-<script src="/assets/site.js" defer></script>
+<script src="/assets/site.js" defer></script>{gsap_tags(p)}
 </body></html>'''
 
 
@@ -898,7 +937,7 @@ def preview_doc():
     for path in ORDER:
         p = BY[path]
         CUR = path
-        secs.append(f'<div class="pg" id="pg-{hash_of(path)}" data-title="{html.escape(p["title"])}" hidden>{match_waves(render_main(p))}</div>')
+        secs.append(f'<div class="pg" id="pg-{hash_of(path)}" data-title="{html.escape(p["title"])}" hidden>{add_aurora(match_waves(render_main(p)))}</div>')
     CUR = "/"
     router = '''<script>{
 const pages=[...document.querySelectorAll('.pg')];
@@ -914,10 +953,10 @@ addEventListener('hashchange',show);show();
 <html lang="en-US"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{BRAND} demo site</title>
 <meta name="claude:search" content="Demo website for a San Tan Valley, Arizona water damage restoration referral service with photos, animations, service pages, area pages, cost and insurance guides and homeowner guides. Navy and aqua design with orange call buttons. Click through every page from the menu.">
-{FONTS}<style>{CSS}</style><script>document.documentElement.classList.add('js');window.STV_PREVIEW=true</script></head><body>
+{fonts_tags()}<style>{CSS.replace("/assets/fonts/", "fonts/")}</style><script>document.documentElement.classList.add('js');window.STV_PREVIEW=true</script></head><body>
 <div class="demo-note">Demo preview. The phone number is a sample (555) number. Swap in your LeadSmart tracking number before going live.</div>
 {nav()}<main id="content">{''.join(secs)}</main>{footer()}
-<script>{JS}</script>{router}</body></html>'''
+<script>{JS}</script>{router}<script>{(VENDOR / "gsap.min.js").read_text()}</script><script>{(VENDOR / "ScrollTrigger.min.js").read_text()}</script><script>{LIVING_JS}</script></body></html>'''
 
 
 PHP = r'''<?php
@@ -960,8 +999,13 @@ def main():
     (site / "404.html").write_text(uniq_svg_ids(page_doc(nf)))
     for f in (BUILD / "img").glob("*.webp"):
         shutil.copy(f, site / "assets" / "img" / f.name)
-    (site / "assets" / "style.css").write_text(CSS)
+    (site / "assets" / "style.css").write_text(minify_css(CSS))
     (site / "assets" / "site.js").write_text(JS)
+    (site / "assets" / "living.js").write_text(LIVING_JS)
+    shutil.copytree(VENDOR / "fonts", site / "assets" / "fonts")
+    (site / "assets" / "vendor").mkdir()
+    for f in ("gsap.min.js", "ScrollTrigger.min.js"):
+        shutil.copy(VENDOR / f, site / "assets" / "vendor" / f)
     (site / "assets" / "logo.svg").write_text(LOGO.replace('class="logo-mark" ', 'xmlns="http://www.w3.org/2000/svg" ').replace(' aria-hidden="true"', ""))
     if False: (site / "contact.php").write_text(PHP.replace("__TO__", CFG["form_to_email"]).replace("__BRAND__", BRAND))
     urls = "".join(f"<url><loc>{DOMAIN}{p['path']}</loc><lastmod>{UPDATED}</lastmod></url>" for p in PAGES if not p.get("noindex"))
@@ -970,7 +1014,7 @@ def main():
     (site / "robots.txt").write_text("".join(f"User-agent: {b}\nAllow: /\n\n" for b in bots) + f"User-agent: *\nAllow: /\n\nSitemap: {DOMAIN}/sitemap.xml\n")
     (site / "llms.txt").write_text(f"# {BRAND}\n\n> Water damage restoration help for homes in the Town of San Tan Valley, Pinal County, Arizona (ZIP 85140, 85143) and nearby Queen Creek (85142). Phone {PHONE}, answered {AVAIL}. Referral service that connects callers with independent local restoration companies.\n\n"
                                    + "\n".join(f"- [{p['h1']}]({DOMAIN}{p['path']}): {p['desc']}" for p in PAGES if not p.get("noindex")) + "\n")
-    (site / ".htaccess").write_text("ErrorDocument 404 /404.html\nDirectoryIndex index.html index.php\nOptions -Indexes\n<IfModule mod_expires.c>\nExpiresActive On\nExpiresByType image/webp \"access plus 1 year\"\nExpiresByType text/css \"access plus 1 month\"\nExpiresByType application/javascript \"access plus 1 month\"\n</IfModule>\n<IfModule mod_deflate.c>\nAddOutputFilterByType DEFLATE text/html text/css application/javascript image/svg+xml application/json\n</IfModule>\n")
+    (site / ".htaccess").write_text("ErrorDocument 404 /404.html\nDirectoryIndex index.html index.php\nOptions -Indexes\n<IfModule mod_expires.c>\nExpiresActive On\nExpiresByType image/webp \"access plus 1 year\"\nExpiresByType font/woff2 \"access plus 1 year\"\nExpiresByType text/css \"access plus 1 month\"\nExpiresByType application/javascript \"access plus 1 month\"\n</IfModule>\n<IfModule mod_deflate.c>\nAddOutputFilterByType DEFLATE text/html text/css application/javascript image/svg+xml application/json\n</IfModule>\n")
     MODE = "preview"
     prev = ROOT / "preview"
     if prev.exists():
@@ -978,6 +1022,7 @@ def main():
     (prev / "img").mkdir(parents=True)
     for f in (BUILD / "img").glob("*.webp"):
         shutil.copy(f, prev / "img" / f.name)
+    shutil.copytree(VENDOR / "fonts", prev / "fonts")
     (prev / "index.html").write_text(uniq_svg_ids(preview_doc()))
     print(f"Built {len(PAGES)} pages.")
     if MISSING:

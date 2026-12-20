@@ -52,7 +52,7 @@ a{color:#0a78b8;text-underline-offset:3px}a:hover{color:var(--sun2)}
 .btn.sm{padding:10px 16px;min-height:46px;font-size:15px}
 .ic{width:22px;height:22px;flex:none}
 /* header */
-.progress{position:fixed;top:0;left:0;height:3px;width:0;background:linear-gradient(90deg,var(--aqua),var(--sun));z-index:120}
+.progress{position:fixed;top:0;left:0;height:3px;width:100%;transform:scaleX(0);transform-origin:0 50%;background:linear-gradient(90deg,var(--aqua),var(--sun));z-index:120}
 .top{position:sticky;top:0;z-index:90;background:rgba(255,255,255,.93);backdrop-filter:saturate(1.4) blur(12px);-webkit-backdrop-filter:saturate(1.4) blur(12px);border-bottom:1px solid transparent;transition:box-shadow .25s,border-color .25s}
 .top.scrolled{box-shadow:0 10px 30px rgba(4,25,43,.08);border-color:var(--line)}
 .bar{display:flex;align-items:center;gap:16px;min-height:76px;transition:min-height .25s}

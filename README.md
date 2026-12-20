@@ -8,7 +8,8 @@ Version 1 files are kept in _build/v1/ for reference.
 - site/        the real website. This is what you upload to your hosting.
 - preview/     a one-file preview (all pages in one index.html, hash links) used for the private Claude preview. Do not upload it.
 - config.json  brand, domain, phone, availability label, Google reviews.
-- _build/      build.py (generator), style.css, site.js, art.py (drawn SVG pictures), img/ (photos), content/*.py (all page copy).
+- _build/      build.py (generator), style.css + extra.css, site.js + extra.js, living.js, sections.py (Living Water scene and Areas We Serve map),
+               art.py (drawn SVG pictures), img/ (photos), vendor/ (GSAP, ScrollTrigger and the two fonts, self-hosted), content/*.py (all page copy).
 
 ## Publish on Hostinger (about 10 minutes)
 1. Buy or point the domain in Hostinger and add it as a website (hPanel > Websites > Add website > Empty site / custom).
@@ -46,11 +47,29 @@ Then run python3 _build/build.py and upload site/ again.
 - Add sameAs profile links in config.json "same_as" once Facebook, YouTube or LinkedIn pages exist.
 - Job examples on the homepage and city pages are labelled "Example scenario". Replace them with real jobs (with the partner's permission) when you have them.
 
+## Animated sections (Dec 20)
+- Living Water scene (homepage, under the stats): hand-built SVG. Water flows through the pipes, drops fall every 2.4 s (two drops, 1.2 s apart),
+  ripples and splashes fire when a drop lands, sparkles twinkle. GSAP + ScrollTrigger add parallax, a glow that brightens toward the middle of
+  the screen and a mouse tilt of at most 6 degrees on desktop. GSAP loads only when the visitor scrolls near this section.
+- Areas We Serve map (homepage, Service area page, Queen Creek page): roads draw in one by one (150 ms apart), then pins drop in with a small
+  bounce. Hover or keyboard focus shows the area name, common calls and "Arrival time: given on the call"; the matching card below lights up.
+  On the Queen Creek page its pin is orange with a yellow pulse; on the Service area page the San Tan Valley pins and town outline are highlighted.
+- Pin positions come from OpenStreetMap searches on Dec 20, 2026 (Combs Ranch had no OSM entry, so it shares the Wales Ranch pin and card;
+  Superstition Vistas is a northeast edge marker). Roads are simplified. Edit positions in _build/sections.py (AREAS, ROADS).
+- No made-up numbers: the counters are areas covered (14), services offered (8) and ZIP codes (3). There is no measured response time, so the
+  site says the arrival time is given on the call. If your LeadSmart buyer gives you a real average, it can be added later.
+- Visitors with "reduce motion" turned on get a still version: no flowing, dripping, drifting or drawing.
+- Fonts: Fraunces (headings) and Inter (body), self-hosted from site/assets/fonts. Licences: SIL Open Font License. GSAP 3.15: standard no-charge licence.
+
 ## Photos
 All photos are from Unsplash under the Unsplash License (free for commercial use, no credit required). Credits are in _build/img/CREDITS.txt.
 The drying, slab and map pictures are drawn SVGs (_build/art.py), so they cost nothing and load fast.
 
-## Checks run on Dec 20, 2026
+## Checks run on Dec 20, 2026 (after the animated sections)
+- Lighthouse mobile, served with gzip like Hostinger: homepage 94, inner pages 94 to 99; accessibility, best practices and SEO 100.
+  (Hostinger's own speed depends on the plan; .htaccess turns on gzip and long caching.)
+
+## Earlier checks
 - 29 pages, 1,882 internal links and every image and #anchor link resolve; no 404s.
 - JSON-LD on every page parses; one h1 per page; no leftover template tokens.
 - Every page loaded in Chromium at 1440 px and 390 px: no console errors, no failed requests, no sideways scrolling.
